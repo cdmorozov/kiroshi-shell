@@ -5,24 +5,12 @@ import Quickshell.Io
 Item {
     id: root
     width: 560; height: 470
-    property int cpu: 0
-    property int mem: 0
-    property int bat: 100
-    property int disk: 0
-    property string batState: ""
+    readonly property int cpu: SysStat.cpu
+    readonly property int mem: SysStat.mem
+    readonly property int bat: SysStat.bat
+    readonly property int disk: SysStat.disk
+    readonly property string batState: SysStat.batState
     readonly property string node: "AK-07"
-
-    Process {
-        id: stat
-        command: ["sh", "-c", "$HOME/.config/quickshell/sysstat.sh"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = text.trim().split(" ")
-                if (p.length >= 4) { root.cpu = +p[0]; root.mem = +p[1]; root.bat = +p[2]; root.disk = +p[3]; root.batState = p[4] || "" }
-            }
-        }
-    }
-    Timer { interval: 2000; running: root.visible; repeat: true; triggeredOnStart: true; onTriggered: stat.running = true }
 
     // ---- disassembly generator ----
     readonly property var ops: ["MOV", "XOR", "JMP", "CALL", "PUSH", "POP", "LEA", "CMP", "SHL", "AND", "RET", "NOP", "INT"]

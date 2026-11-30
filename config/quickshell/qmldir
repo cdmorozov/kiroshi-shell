@@ -1,5 +1,4 @@
 AppIcon 1.0 AppIcon.qml
-Bar 1.0 Bar.qml
 HudFrame 1.0 HudFrame.qml
 HudPanel 1.0 HudPanel.qml
 HudSlider 1.0 HudSlider.qml
@@ -21,3 +20,4 @@ Telemetry 1.0 Telemetry.qml
 Toast 1.0 Toast.qml
 TopBar 1.0 TopBar.qml
 Hatch 1.0 Hatch.qml
+singleton SysStat 1.0 SysStat.qml

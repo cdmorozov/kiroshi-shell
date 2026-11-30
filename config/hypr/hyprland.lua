@@ -28,8 +28,7 @@ hl.on("hyprland.start", function()
     start("wallsync", "wallpaper-sync")   -- follows GNOME Settings > Background
     start("clip",    "wl-paste --watch cliphist store")
     start("hud",     "qs -p ~/.config/quickshell")
-    -- hypridle (auto-lock) stays off until hyprlock has been tested once with Super+L:
-    start("idle", "hypridle")
+    start("idle", "hypridle")   -- dim, lock, screen off, suspend
 end)
 
 -- release graphical-session.target on exit so a later GNOME login starts clean
@@ -75,11 +74,14 @@ hl.config({
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true },
+    render = { direct_scanout = 2 },   -- fullscreen games skip compositing
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
         focus_on_activate       = true,
+        key_press_enables_dpms  = true,   -- wake the screen on any key
+        mouse_move_enables_dpms = true,
     },
     input = {
         kb_layout    = "us,ru,ua",
@@ -118,10 +120,7 @@ hl.layer_rule({ name = "blur-netrun-history", match = { namespace = "netrun-hist
 hl.layer_rule({ name = "blur-netrun-radio", match = { namespace = "netrun-radio" }, blur = true })
 hl.layer_rule({ name = "blur-netrun-launcher", match = { namespace = "netrun-launcher" }, blur = true })
 hl.layer_rule({ name = "blur-netrun-bar", match = { namespace = "netrun-bar" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ name = "blur-waybar", match = { namespace = "waybar" },      blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ name = "blur-rofi",   match = { namespace = "rofi" },        blur = true, ignore_alpha = 0.2, dim_around = true })
-hl.layer_rule({ name = "blur-swaync", match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.2 })
-hl.layer_rule({ name = "blur-logout", match = { namespace = "logout_dialog" }, blur = true })
 
 -- the terminal is see-through but NOT blurred: re-blurring it on every keystroke froze input on the iGPU
 hl.window_rule({ name = "kitty-no-blur", match = { class = "^(kitty)$" }, no_blur = true })

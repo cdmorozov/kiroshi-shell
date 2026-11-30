@@ -11,18 +11,21 @@ Item {
     readonly property bool hasPlayer: player !== null
     visible: hasPlayer
     property var levels: []
+    property bool active: true                 // card is on screen (set by shell.qml)
+    readonly property bool listening: hasPlayer && active && player.isPlaying
+    onListeningChanged: if (!listening) levels = []
     function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) }
     function openRadio() { Quickshell.execDetached(["qs", "-p", Quickshell.env("HOME") + "/.config/quickshell", "ipc", "call", "radio", "toggle"]) }
 
     Process {
         id: cava
-        running: root.hasPlayer
+        running: root.listening
         command: ["sh", "-c", "exec cava -p \"$HOME/.config/cava/netrun.conf\" 2>/tmp/netrun-cava.err"]
-        onExited: if (root.hasPlayer) restart.start()
+        onExited: if (root.listening) restart.start()
         stdout: SplitParser { onRead: data => root.levels = data.split(";").filter(s => s.length).map(Number) }
     }
-    Timer { id: restart; interval: 1500; onTriggered: cava.running = root.hasPlayer }
-    Timer { interval: 1000; repeat: true; running: root.hasPlayer && root.player.isPlaying; onTriggered: root.player.positionChanged() }
+    Timer { id: restart; interval: 1500; onTriggered: cava.running = Qt.binding(() => root.listening) }
+    Timer { interval: 1000; repeat: true; running: root.listening; onTriggered: root.player.positionChanged() }
 
     // ---- header strip ----
     Item {

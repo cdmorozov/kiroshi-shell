@@ -22,7 +22,7 @@ Item {
     ListModel { id: feed }
     Component.onCompleted: { for (let i = 0; i < lines; i++) feed.append({ t: line() }) }
     Timer {
-        interval: root.speed; running: true; repeat: true
+        interval: root.speed; running: root.visible; repeat: true
         onTriggered: { feed.append({ t: root.line() }); if (feed.count > root.lines) feed.remove(0) }
     }
 

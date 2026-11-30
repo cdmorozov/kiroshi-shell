@@ -23,17 +23,13 @@ PanelWindow {
     readonly property var kanjiDays: ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"]
 
     // ---------- data ----------
-    property int cpu: 0; property int mem: 0; property int bat: 100; property string batState: ""
-    Process {
-        id: stat; command: ["sh", "-c", "$HOME/.config/quickshell/sysstat.sh"]
-        stdout: StdioCollector { onStreamFinished: { const p = text.trim().split(" "); if (p.length >= 4) { bar.cpu = +p[0]; bar.mem = +p[1]; bar.bat = +p[2]; bar.batState = p[4] || "" } } }
-    }
-    Timer { interval: 2500; running: true; repeat: true; triggeredOnStart: true; onTriggered: stat.running = true }
+    readonly property int cpu: SysStat.cpu; readonly property int mem: SysStat.mem
+    readonly property int bat: SysStat.bat; readonly property string batState: SysStat.batState
 
     property string ssid: ""; property int signal: 0; property bool wired: false
     Process {
         id: net
-        command: ["sh", "-c", "nmcli -t -f ACTIVE,SIGNAL,SSID dev wifi 2>/dev/null | grep '^yes' | head -1; nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q '^ethernet:connected' && echo WIRED"]
+        command: ["sh", "-c", "nmcli -t -f ACTIVE,SIGNAL,SSID dev wifi list --rescan no 2>/dev/null | grep '^yes' | head -1; nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q '^ethernet:connected' && echo WIRED"]
         stdout: StdioCollector {
             onStreamFinished: {
                 bar.wired = text.indexOf("WIRED") >= 0
@@ -42,18 +38,20 @@ PanelWindow {
             }
         }
     }
-    Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: net.running = true }
+    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: net.running = true }
 
     property string lang: "EN"
-    Process { id: langP; command: ["sh", "-c", "$HOME/.config/waybar/lang.sh"]; stdout: StdioCollector { onStreamFinished: bar.lang = text.trim() } }
-    Timer { interval: 800; running: true; repeat: true; triggeredOnStart: true; onTriggered: langP.running = true }
+    Process { id: langP; command: ["sh", "-c", "$HOME/.config/quickshell/lang.sh"]; stdout: StdioCollector { onStreamFinished: bar.lang = text.trim() } }
+    // refresh only when Hyprland reports a layout change (debounced: it fires once per keyboard)
+    Timer { id: langT; interval: 60; running: true; onTriggered: langP.running = true }
+    Connections { target: Hyprland; function onRawEvent(event) { if (event.name === "activelayout") langT.restart() } }
 
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: [bar.sink] }
     readonly property int vol: sink && sink.audio ? Math.round(sink.audio.volume * 100) : 0
     readonly property bool muted: sink && sink.audio ? sink.audio.muted : false
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
 
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
 

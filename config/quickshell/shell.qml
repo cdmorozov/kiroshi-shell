@@ -69,6 +69,7 @@ ShellRoot {
                 visible: music.hasPlayer && (scr.desktopEmpty || music.opacity > 0)
                 Music {
                     id: music
+                    active: scr.desktopEmpty
                     opacity: scr.desktopEmpty ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                 }

@@ -6,7 +6,7 @@ QtObject {
     readonly property color line:    "#16233a"
     readonly property color fg:      "#c9d1db"
     readonly property color muted:   "#8fa3b8"
-    readonly property color dim:     "#3a4a63"
+    readonly property color dim:     "#5f7590"
     readonly property color accent:  "#4fa3ae"
     readonly property color warn:    "#ffa62b"
     readonly property color alert:   "#e60000"
